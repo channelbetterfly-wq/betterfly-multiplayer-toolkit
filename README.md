@@ -8,7 +8,7 @@ Use the same JSON WebSocket protocol from a native Unity C# client and a native 
 
 **MIT source**  |  **v0.1.0-alpha candidate**  |  **JSON WebSocket v1**
 
-> Public source preview. The formal alpha release is pending hosted CI and independent developer onboarding feedback.
+> Experimental source-first alpha. The independent developer onboarding test has not yet been confirmed. Voluntary feedback is welcome in [Issue #1](https://github.com/channelbetterfly-wq/betterfly-multiplayer-toolkit/issues/1). This is not a production-ready multiplayer service.
 
 ## 1. Start the server
 
