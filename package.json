@@ -1,0 +1,29 @@
+{
+  "name": "betterfly-multiplayer-toolkit",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "description": "Self-hosted JSON WebSocket multiplayer toolkit for turn-based indie games",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "start": "node dist/cli.js",
+    "fuzz": "node tests/fuzz.mjs",
+    "load": "node tests/load.mjs",
+    "demo": "node tools/launch-demo.mjs",
+    "qa:interop": "node tools/qa-interop.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
+    "typescript": "7.1.2"
+  }
+}

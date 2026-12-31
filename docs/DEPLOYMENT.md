@@ -1,0 +1,7 @@
+# Local deployment and future hosting
+
+Node 24 (verified) and npm. Run npm ci --ignore-scripts, npm run build, npm start. GET /health and /ready report aggregate status; /ws is the only socket path. BFT_HOST defaults to 127.0.0.1, BFT_PORT to 9087, BFT_ORIGINS is a comma-separated exact browser origin allowlist. No origin is accepted for native clients; an origin header must match the allowlist. BFT_ALLOW_REMOTE=1 explicitly permits a non-loopback bind; it does not add TLS.
+
+For a future Internet deployment, terminate trusted TLS at a controlled proxy, forward WebSocket upgrades, restrict the backend to loopback/private network, enforce origin/rate/connection limits at the edge and use wss:// in clients. Do not trust unverified X-Forwarded-For; the current server counts the actual TCP peer and behind one proxy that may limit all clients together. Choose a proxy-aware architecture before expanding public usage. Keep server secrets, if introduced, outside source. Monitor errors and resource use, supply graceful restarts, and publish privacy/security and retention policies if real user data is collected. Public deployment has not been authorized or performed.
+
+For local programmatic configuration see Config in src/server.ts. Default 200 connections total / 24 per source IP / 100 rooms / 400 sessions; 16 KiB incoming / 128 KiB buffered output; 10 messages/sec burst 24; waiting 5m, reconnect 20s, active 30m, ended 2m. Test overrides are not production capacity promises.

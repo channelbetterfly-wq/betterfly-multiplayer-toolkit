@@ -1,0 +1,7 @@
+# Provenance and license boundaries
+
+The new server, native client components, demo UI and tests were independently implemented in a fresh directory. No source was copied from the original chess/checkers repositories; those remain unchanged and lack a verified reusable license. The earlier audit provided functional requirements and regression scenarios only. The visual demo uses code-drawn shapes and engine-provided fonts, no downloaded game assets or original customer materials.
+
+The intended source license is MIT: https://opensource.org/license/mit. Preserve the copyright and permission text on redistribution. The source license is not an engine runtime license. AI-assisted implementation is not a guarantee that every line is exclusively copyrightable; OpenAI user terms assign output to the user to the extent allowed by applicable law: https://openai.com/policies/row-terms-of-use/. Confirm contributor rights and retain dependency notices before any public release.
+
+Competitive context: Colyseus (https://docs.colyseus.io/) already offers authoritative rooms and multiple engine clients; Nakama (https://heroiclabs.com/docs/nakama/) offers a larger backend and SDK ecosystem. This project focuses on minimal self-hosted 1v1 turn-based onboarding, transparent JSON and direct cross-engine examples. It does not claim to be the first toolkit or to outperform either. No trademark affiliation implied.

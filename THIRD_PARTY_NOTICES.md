@@ -1,0 +1,5 @@
+# Third-party notices
+
+Source code is MIT. The only required runtime npm dependency is ws 8.23.4 (MIT); see third_party/ws-LICENSE.txt. Development tools: @types/node 24.19.5, @types/ws 8.18.2 and undici-types 7.24.6 (MIT); TypeScript 7.1.2 and platform-specific compiler packages (Apache-2.0). Their original notices ship with npm distributions; lockfile records exact versions and integrity. No optional native ws dependencies are required. No third-party game assets were imported.
+
+Godot Engine runtime is MIT with bundled third-party notices; see https://godotengine.org/license/ and third_party/godot/ if included. The Unity engine runtime and bundled fonts/libraries are governed separately by Unity and applicable notices, not by this project's MIT license: https://unity.com/legal/terms-of-service/software. Native binaries included in the owner-local package are for evaluation; public binary distribution requires engine license/notice review. Public source candidate excludes built engine executables and vendor runtime files.

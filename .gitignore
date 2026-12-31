@@ -1,0 +1,17 @@
+node_modules/
+dist/
+builds/
+qa/
+release/
+*.log
+.env
+.env.*
+*.pem
+*.key
+clients/unity/Library/
+clients/unity/Temp/
+clients/unity/Logs/
+clients/unity/UserSettings/
+clients/unity/obj/
+clients/godot/.godot/
+.DS_Store
