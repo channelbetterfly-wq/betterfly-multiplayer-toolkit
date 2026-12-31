@@ -6,7 +6,9 @@
 
 Use the same JSON WebSocket protocol from a native Unity C# client and a native Godot GDScript client. No database or paid multiplayer service is required for the local demo.
 
-**MIT source**  |  **v0.1.0-alpha**  |  **JSON WebSocket v1**
+**MIT source**  |  **v0.1.0-alpha candidate**  |  **JSON WebSocket v1**
+
+> Public source preview. The formal alpha release is pending hosted CI and independent developer onboarding feedback.
 
 ## 1. Start the server
 
