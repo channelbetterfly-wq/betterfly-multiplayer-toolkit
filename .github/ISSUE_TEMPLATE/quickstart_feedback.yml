@@ -1,0 +1,23 @@
+name: Quickstart feedback
+description: Tell us what happened when you tried the first match.
+title: "[Quickstart]: "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and installed engine versions
+    validations:
+      required: true
+  - type: input
+    id: elapsed
+    attributes:
+      label: Time to first match (or where you stopped)
+      description: Exclude downloading editors; give actual elapsed time.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What was clear, what blocked you?
+    validations:
+      required: true

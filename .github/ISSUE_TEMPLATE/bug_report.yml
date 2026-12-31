@@ -1,0 +1,23 @@
+name: Bug report
+description: Reproduce a toolkit problem with synthetic data.
+title: "[Bug]: "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Toolkit version / commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Node, engine and versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction, expected and actual
+      description: Do not include tokens, credentials or customer data. Security issues should be reported privately.
+    validations:
+      required: true

@@ -3,7 +3,7 @@ const root=process.cwd();const base=path.join(root,"qa","interop-"+new Date().to
 const wait=ms=>new Promise(r=>setTimeout(r,ms));const read=p=>fs.existsSync(p)?fs.readFileSync(p,"utf8"):"";const summary=[];const globalStart=performance.now();
 for(const first of ["unity","godot"]){
  const folder=path.join(base,first+"-first");fs.mkdirSync(folder);const app=createToolkit({port:0});const port=await app.start();const endpoint="ws://127.0.0.1:"+port+"/ws";const processes=[];let start=performance.now();
- function launch(engine){const isUnity=engine==="unity",exe=path.join(root,"builds",isUnity?"Unity":"Godot",isUnity?"BetterFLYUnity.exe":"BetterFLYGodot.exe");assert(fs.existsSync(exe),"Missing Windows build "+engine);
+ function launch(engine){const isUnity=engine==="unity",exe=path.join(process.env.BFT_BUILD_ROOT||path.join(root,"builds"),isUnity?"Unity":"Godot",isUnity?"BetterFLYUnity.exe":"BetterFLYGodot.exe");assert(fs.existsSync(exe),"Missing Windows build "+engine);
   const arguments_=isUnity?["-screen-width","1000","-screen-height","640","-screen-fullscreen","0","-bftqa","-bfturl",endpoint,"-bftout",folder,"-bftresume",first,"-logFile",path.join(folder,"unity-player.log")]:["--log-file",path.join(folder,"godot-player.log"),"--position","920,150","--","--bftqa","--bfturl="+endpoint,"--bftout="+folder,"--bftresume="+first];
   const proc=spawn(exe,arguments_,{cwd:path.dirname(exe),windowsHide:false,stdio:"ignore"});processes.push(proc);return proc;
  }

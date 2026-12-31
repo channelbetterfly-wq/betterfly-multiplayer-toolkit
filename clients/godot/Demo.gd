@@ -20,6 +20,7 @@ var qa: bool = false
 var qa_out: String = ""
 var qa_tag: String = "qa-cross-engine"
 var qa_resume_role: String = "unity"
+var qa_last_frame: String = ""
 var qa_resume_started: bool = false
 var qa_reconnect_at: int = -1
 var snapshot_at: int = 0
@@ -181,7 +182,7 @@ func _ready() -> void:
 	rematch_button = button(match_panel,Vector2(634,380),Vector2(309,42),"Rematch",func():net.send_command("match.rematch"),true)
 	leave_button = button(match_panel,Vector2(634,455),Vector2(309,38),"Leave room",func():net.send_command("room.leave"))
 	disconnect_button = button(self,Vector2(634,523),Vector2(309,37),"Disconnect",func():net.disconnect_server())
-	text_label(self,Vector2(36,599),Vector2(570,21),"v0.1 RC  •  JSON WebSocket  •  Local only",12,DIM)
+	text_label(self,Vector2(36,599),Vector2(570,21),"v0.1 ALPHA  •  JSON WebSocket  •  Local only",12,DIM)
 	text_label(self,Vector2(636,599),Vector2(325,21),"UNITY × GODOT  /  BETTERFLY",12,DIM)
 	update_ui()
 	if qa:
@@ -309,7 +310,7 @@ func update_ui() -> void:
 		b.add_theme_stylebox_override("normal",rect_style(WIN if won else STONE))
 		b.add_theme_stylebox_override("disabled",rect_style(WIN if won else STONE))
 		b.disabled = not (mark=="-" and is_my_turn())
-	board_status.text = "PLAYGROUND" if state.is_empty() else "WAITING FOR OPPONENT" if state.get("state")=="waiting" else ("DRAW" if state.get("winner")=="draw" else str(state.get("winner"))+" WINS") if state.get("state")=="ended" else "ROUND "+str(state.get("round"))+"  /  "+str(state.get("turn"))+"'S TURN"
+	board_status.text = "PLAYGROUND" if state.is_empty() else "WAITING FOR OPPONENT" if state.get("state")=="waiting" else ("DRAW" if state.get("winner")=="draw" else str(state.get("winner"))+" WINS") if state.get("state")=="ended" else "ROUND "+str(int(state.get("round")))+"  /  "+str(state.get("turn"))+"'S TURN"
 	footer_status.text = "Server-authoritative demo  •  no cloud account" if state.is_empty() else "YOU: "+str(state.get("you"))+"  |  "+("X "+format_clock(int(state.get("clockX",0)))+"   O "+format_clock(int(state.get("clockO",0))) if state.get("state")=="active" else status)
 	if not state.is_empty():
 		room_label.text = "ROOM  "+room_id
@@ -341,10 +342,16 @@ func _process(_delta: float) -> void:
 		log_line("QA_FAIL timeout")
 		get_tree().quit(2)
 		return
+	var qa_board := str(state.get("board", ""))
+	if not qa_out.is_empty() and qa_board.length()==9 and qa_board!=qa_last_frame and state.get("players", []).size()==2:
+		qa_last_frame=qa_board
+		get_viewport().get_texture().get_image().save_png(qa_out.path_join("godot-frame-"+qa_board+".png"))
+		qa_next=now+800
+		return
 	if state.get("state")=="ended":
 		qa_done=true
 		if state.get("winner")=="X" and state.get("board")=="XXXOO----" and qa_restored:
-			log_line("QA_RESULT PASS "+str(state.get("board"))+" winner="+str(state.get("winner"))+" round="+str(state.get("round")))
+			log_line("QA_RESULT PASS "+str(state.get("board"))+" winner="+str(state.get("winner"))+" round="+str(int(state.get("round"))))
 			await get_tree().create_timer(0.9).timeout
 			if not qa_out.is_empty():
 				get_viewport().get_texture().get_image().save_png(qa_out.path_join("godot-match.png"))

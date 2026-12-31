@@ -2,7 +2,7 @@ using System;using System.Linq;using System.IO;using UnityEngine;
 namespace BetterFLY.Multiplayer {
  public sealed class DemoUI:MonoBehaviour{
   ToolkitClient net;Payload state;string url="ws://127.0.0.1:9087/ws",player="Unity player",room="",invite="",privateInvite="",status="Connect to the local game server.",transport="OFFLINE",qaOut="",qaTag="qa-cross-engine",qaResumeRole="unity";
-  bool authenticated,qa,qaDone,qaResumeStarted,qaResumeConfirmed,qaWaiting,qaActive,qaMovePending,closing,qaPeerOffline;float nextAction,reconnectAt=-1,qaStart,snapshotAt;readonly System.Collections.Generic.Dictionary<Texture2D,GUIStyle> boxStyles=new System.Collections.Generic.Dictionary<Texture2D,GUIStyle>();
+  bool authenticated,qa,qaDone,qaResumeStarted,qaResumeConfirmed,qaWaiting,qaActive,qaMovePending,closing,qaPeerOffline;float nextAction,reconnectAt=-1,qaStart,snapshotAt;string qaLastFrame="";readonly System.Collections.Generic.Dictionary<Texture2D,GUIStyle> boxStyles=new System.Collections.Generic.Dictionary<Texture2D,GUIStyle>();
   GUIStyle heading,title,sub,small,body,button,mutedButton,input,cellX,cellO,cellEmpty,tagStyle;Texture2D panel,boardPanel,stone,hover,accent,accentHover,muted,white,win;
   Color bg=new Color32(15,22,32,255),ink=new Color32(226,234,242,255),dim=new Color32(143,164,181,255),mint=new Color32(116,224,201,255),gold=new Color32(239,197,122,255);
   void Awake(){Application.runInBackground=true;net=new ToolkitClient();net.ConnectionChanged+=up=>{transport=up?"ONLINE":"OFFLINE";authenticated=up&&authenticated;if(!up){authenticated=false;if(!closing)status="Disconnected. Reconnect within 20 seconds.";}};
@@ -19,7 +19,7 @@ namespace BetterFLY.Multiplayer {
   void Log(string s){Debug.Log(s);if(qa&&qaOut.Length>0){Directory.CreateDirectory(qaOut);File.AppendAllText(Path.Combine(qaOut,"unity-qa.txt"),s+Environment.NewLine);}}
   void Update(){net.Poll();if(!qa||qaDone)return;float now=Time.realtimeSinceStartup;if(now-qaStart>50){Log("QA_FAIL timeout");qaDone=true;Application.Quit(2);return;}
    if(reconnectAt>=0&&now>=reconnectAt){reconnectAt=-1;net.Connect(url,player,true);return;}
-   if(state==null||!authenticated)return;
+   if(state==null||!authenticated)return; if(qaOut.Length>0&&state.board!=qaLastFrame&&state.players!=null&&state.players.Length==2){qaLastFrame=state.board;ScreenCapture.CaptureScreenshot(Path.Combine(qaOut,"unity-frame-"+state.board+".png"));nextAction=now+.8f;return;}
    if(state.state=="ended"){
     if(state.winner=="X"&&state.board=="XXXOO----"&&qaResumeConfirmed){qaDone=true;Log("QA_RESULT PASS "+state.board+" winner="+state.winner+" round="+state.round);StartCoroutine(CaptureAndExit());}
     else {qaDone=true;Log("QA_FAIL "+state.board+" "+state.winner+" resume="+qaResumeConfirmed);Application.Quit(3);}return;
@@ -73,7 +73,7 @@ namespace BetterFLY.Multiplayer {
     }
     if(S(new Rect(634,523,309,37),"Disconnect"))net.Disconnect();
    }
-   Label(new Rect(36,599,570,21),"v0.1 RC  •  JSON WebSocket  •  Local only",small);Label(new Rect(636,599,325,21),"UNITY × GODOT  /  BETTERFLY",small);
+   Label(new Rect(36,599,570,21),"v0.1 ALPHA  •  JSON WebSocket  •  Local only",small);Label(new Rect(636,599,325,21),"UNITY × GODOT  /  BETTERFLY",small);
    GUI.matrix=old;GUI.color=oldC;
   }
  }

@@ -27,12 +27,12 @@ namespace BetterFLY.Multiplayer {
  public sealed class ToolkitClient : IDisposable {
   readonly ConcurrentQueue<Action> callbacks=new ConcurrentQueue<Action>();
   readonly SemaphoreSlim sending=new SemaphoreSlim(1,1);
-  ClientWebSocket socket;CancellationTokenSource cancel;int generation;int pending;long ids;readonly string prefix="u"+Guid.NewGuid().ToString("N").Substring(0,12)+"-";
+  ClientWebSocket socket;CancellationTokenSource cancel;int generation;int pending;int queued;long ids;readonly string prefix="u"+Guid.NewGuid().ToString("N").Substring(0,12)+"-";
   public string ResumeToken {get;private set;}="";
   public bool Connected {get;private set;}
   public event Action<bool> ConnectionChanged; public event Action<Envelope> Message;public event Action<string> RawMessage; public event Action<string> Error;
-  public void Poll(){while(callbacks.TryDequeue(out var a)){try{a();}catch(Exception e){Debug.LogException(e);}}}
-  void Enqueue(int g,Action a){callbacks.Enqueue(()=>{if(g==generation)a();});}
+  public void Poll(){for(int i=0;i<64&&callbacks.TryDequeue(out var a);i++){Interlocked.Decrement(ref queued);try{a();}catch(Exception e){Debug.LogException(e);}}}
+  bool Enqueue(int g,Action a,bool control=false){if(Interlocked.Increment(ref queued)>256&&!control){Interlocked.Decrement(ref queued);return false;}callbacks.Enqueue(()=>{if(g==generation)a();});return true;}
   public void Connect(string endpoint,string player,bool resume=false){
    Disconnect();int g=++generation;var c=new CancellationTokenSource();cancel=c;var ws=new ClientWebSocket();socket=ws;ws.Options.KeepAliveInterval=TimeSpan.FromSeconds(15);
    if(!Uri.TryCreate(endpoint,UriKind.Absolute,out var uri)||(uri.Scheme!="ws"&&uri.Scheme!="wss")){Enqueue(g,()=>Error?.Invoke("Invalid WebSocket URL"));return;}
@@ -46,11 +46,11 @@ namespace BetterFLY.Multiplayer {
      while(ws.State==WebSocketState.Open&&!c.IsCancellationRequested){
       using(var ms=new MemoryStream()){
        WebSocketReceiveResult result;do{result=await ws.ReceiveAsync(new ArraySegment<byte>(buffer),c.Token).ConfigureAwait(false);if(result.MessageType==WebSocketMessageType.Close)return;if(result.MessageType!=WebSocketMessageType.Text)throw new IOException("Non-text response");ms.Write(buffer,0,result.Count);if(ms.Length>65536)throw new IOException("Response too large");}while(!result.EndOfMessage);
-       string json=utf8.GetString(ms.ToArray());Enqueue(g,()=>{RawMessage?.Invoke(json);var env=JsonUtility.FromJson<Envelope>(json);if(env==null||env.v!=1)return;if(env.type=="session.welcome"&&env.payload!=null)ResumeToken=env.payload.resumeToken??"";Message?.Invoke(env);});
+       string json=utf8.GetString(ms.ToArray());if(!Enqueue(g,()=>{RawMessage?.Invoke(json);var env=JsonUtility.FromJson<Envelope>(json);if(env==null||env.v!=1)return;if(env.type=="session.welcome"&&env.payload!=null)ResumeToken=env.payload.resumeToken??"";Message?.Invoke(env);}))throw new IOException("Server message queue limit");
       }
      }
     }catch(OperationCanceledException){}catch(Exception e){if(!c.IsCancellationRequested)Enqueue(g,()=>Error?.Invoke(e.GetType().Name));}
-    finally{try{ws.Dispose();}catch{}Enqueue(g,()=>{Connected=false;ConnectionChanged?.Invoke(false);});}
+    finally{try{ws.Dispose();}catch{}Enqueue(g,()=>{Connected=false;ConnectionChanged?.Invoke(false);},true);}
    });
   }
   public string Send<T>(string type,T data){return SendJson(type,JsonUtility.ToJson(data));}
@@ -63,7 +63,7 @@ namespace BetterFLY.Multiplayer {
    _=Task.Run(async()=>{bool locked=false;try{await sending.WaitAsync(c.Token).ConfigureAwait(false);locked=true;if(ws.State==WebSocketState.Open)await ws.SendAsync(new ArraySegment<byte>(bytes),WebSocketMessageType.Text,true,c.Token).ConfigureAwait(false);}catch(OperationCanceledException){}catch(Exception){Enqueue(g,()=>Error?.Invoke("Send failed"));}finally{if(locked)sending.Release();Interlocked.Decrement(ref pending);}});
    return id;
   }
-  public void Disconnect(){generation++;var ws=socket;socket=null;var ct=cancel;cancel=null;try{ct?.Cancel();}catch{}try{ws?.Abort();}catch{}try{ws?.Dispose();}catch{}Connected=false;ConnectionChanged?.Invoke(false);}
+  public void Disconnect(){generation++;while(callbacks.TryDequeue(out _))Interlocked.Decrement(ref queued);var ws=socket;socket=null;var ct=cancel;cancel=null;try{ct?.Cancel();}catch{}try{ws?.Abort();}catch{}try{ws?.Dispose();}catch{}Connected=false;ConnectionChanged?.Invoke(false);}
   public void ForgetSession(){ResumeToken="";}
   public void Dispose(){Disconnect();}
  }

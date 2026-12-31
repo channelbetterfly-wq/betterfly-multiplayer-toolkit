@@ -7,8 +7,9 @@ For your own native Unity project, copy Assets/BetterFLY/ToolkitClient.cs. Insta
 ```csharp
 using BetterFLY.Multiplayer;
 ToolkitClient client = new ToolkitClient();
-// Subscribe BEFORE connecting. Once session.welcome arrives:
+// Subscribe to Message BEFORE connecting.
 client.Connect("ws://127.0.0.1:9087/ws", "Player");
+// Once session.welcome arrives, send match.find:
 // client.Send("match.find", new RoomOptions(false));
 // On room.state, store payload; on player click:
 // client.Send("match.action", new Move(cell, latestPayload));

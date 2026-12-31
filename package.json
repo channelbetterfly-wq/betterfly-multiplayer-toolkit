@@ -1,6 +1,6 @@
 {
   "name": "betterfly-multiplayer-toolkit",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-alpha",
   "private": true,
   "description": "Self-hosted JSON WebSocket multiplayer toolkit for turn-based indie games",
   "type": "module",

@@ -1,29 +1,57 @@
+![BetterFLY Multiplayer Toolkit — One server. Two engines.](docs/media/banner.png)
+
 # BetterFLY Multiplayer Toolkit
-**Local release candidate 0.1.0-rc.1** · MIT source · Node.js / TypeScript · Unity + Godot
 
-Make your first two-player turn-based game without creating a database, renting a server or learning an engine-specific network stack.
+**A small, self-hosted multiplayer starting point for turn-based indie games.**
 
-![Unity playing against Godot](docs/screenshots/Unity.png)
+Use the same JSON WebSocket protocol from a native Unity C# client and a native Godot GDScript client. No database or paid multiplayer service is required for the local demo.
 
-## Start here (Windows)
-Requirements: Node.js 24, npm, Windows x64. The owner-local bundle contains both compiled games; you do not need either editor to try it.
+**MIT source**  |  **v0.1.0-alpha**  |  **JSON WebSocket v1**
 
-```powershell
-npm.cmd ci --ignore-scripts
-npm.cmd run build
-.\START_DEMO.cmd
+## 1. Start the server
+
+Requirements: Node.js 24 or 26 and npm. Windows and Linux server core are tested; the reference native players are verified on Windows.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm start
 ```
-In each of the two windows choose Connect, then Quick Match. Play X and O on the same board. The server validates every move. See [Quickstart](docs/QUICKSTART.md) for private invites and the reconnect walkthrough. For a source-only checkout build both native clients first.
 
-## What is included
-- Small self-hosted WebSocket server: rooms, matchmaking, invitations, guest sessions, reconnection, authoritative Tic-Tac-Toe, and bounded trusted relay.
-- Native Unity C# and Godot 4 GDScript clients using the same versioned JSON protocol.
-- Real cross-engine Tic-Tac-Toe, both directions, built and exercised on Windows.
-- No database, cloud account, paid API, telemetry, in-app purchases or personal information required.
+Connect to `ws://127.0.0.1:9087/ws`. The process binds only to localhost by default.
 
-## For developers
-[Protocol](docs/PROTOCOL.md) · [Unity](docs/UNITY.md) · [Godot](docs/GODOT.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Deployment](docs/DEPLOYMENT.md) · [Testing](docs/TESTING.md) · [Contributing](CONTRIBUTING.md)
+## 2. Play across engines
 
-This is a local RC, not a production-ready public server. Server core verified on Windows/Linux with Node 24/26; native players verified on Windows only; browser, mobile, deployment behind production TLS, persistence, accounts, voice/chat and realtime action networking are not supported or verified. Relay is not anti-cheat. No adoption or public release is claimed.
+Open [Unity](docs/UNITY.md) and [Godot](docs/GODOT.md) demos, then Connect → Quick Match in each. The server validates moves, clocks and the winner.
 
-Source: [MIT](LICENSE). Dependencies and engine runtimes retain their own licenses; see [notices](THIRD_PARTY_NOTICES.md).
+![Real cross-engine Tic-Tac-Toe match](docs/media/cross-engine.gif)
+
+*Real native Windows builds, automated demo using the same server. GIF is an edited sequence of actual player captures; no simulated interface.*
+
+Source-only distribution: build the two Windows players using [Build from source](docs/BUILD_WINDOWS.md). [Quickstart](docs/QUICKSTART.md) includes private invitations and recovery. Have both engines installed already? Aim for your first match within 15 minutes; independent onboarding validation is still pending.
+
+## What you get
+
+| Toolkit | Alpha scope |
+|---|---|
+| Server | Rooms, compatible matchmaking, private invitations, short-lived guest reconnection |
+| Game | Server-authoritative Tic-Tac-Toe, bounded relay events, clocks, resign and mutual rematch |
+| Native SDKs | Unity C# and Godot 4 GDScript, versioned JSON protocol |
+| Safety | Strict schemas, message limits, rate limits, heartbeat and resource limits |
+| Operations | Self-hosted; in-memory state, local-first, no telemetry |
+
+![Architecture](docs/media/architecture.png)
+
+## Developer resources
+
+[Quickstart](docs/QUICKSTART.md) · [Protocol](docs/PROTOCOL.md) · [Unity](docs/UNITY.md) · [Godot](docs/GODOT.md) · [Deployment](docs/DEPLOYMENT.md) · [Testing](docs/TESTING.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
+## Alpha limitations
+
+This is not a production-ready public server or a replacement for mature networking stacks. Two players per room; memory-only state; no identity verification, persistence, distributed scaling, WebGL/mobile verification, or realtime authoritative simulation. Native remote WSS is unverified. For Internet deployment, review security and TLS requirements first. The relay is not anti-cheat.
+
+No usage or adoption claims. Unity and Godot are independent projects; no endorsement or affiliation implied.
+
+## License
+
+[MIT](LICENSE) for original source. See [third-party notices](THIRD_PARTY_NOTICES.md) for engine/dependency terms. Public source does not include engine binaries.

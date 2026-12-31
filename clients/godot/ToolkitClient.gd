@@ -16,7 +16,9 @@ var _started_at: int = 0
 
 func connect_server(endpoint: String, display_name: String, resume: bool = false) -> Error:
 	disconnect_server()
-	if not endpoint.begins_with("ws://127.0.0.1:") and not endpoint.begins_with("ws://localhost:") and not endpoint.begins_with("wss://"):
+	var local := RegEx.new()
+	local.compile("^ws://(127[.]0[.]0[.]1|localhost):[0-9]{1,5}/")
+	if local.search(endpoint) == null and not endpoint.begins_with("wss://"):
 		protocol_error.emit("Use wss:// outside loopback")
 		return ERR_INVALID_PARAMETER
 	_name = display_name
@@ -73,7 +75,9 @@ func _process(_delta: float) -> void:
 				send_command("hello", {"resumeToken": resume_token})
 			else:
 				send_command("hello", {"name": _name})
-		while _peer != null and _peer.get_available_packet_count() > 0:
+		var packet_budget := 64
+		while _peer != null and _peer.get_available_packet_count() > 0 and packet_budget > 0:
+			packet_budget -= 1
 			var packet := _peer.get_packet()
 			if packet.size() > 65536 or not _peer.was_string_packet():
 				disconnect_server()

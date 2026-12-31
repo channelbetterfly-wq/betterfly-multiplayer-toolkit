@@ -18,6 +18,8 @@ const message=(type:string,payload:Dict={},requestId?:string):Reply=>({v:1,type,
 const loopback=new Set(["127.0.0.1","::1","localhost"]);
 export function createToolkit(user:Config={}){
  const conf={host:"127.0.0.1",port:9087,allowRemote:false,origins:[] as string[],maxConnections:200,maxPerIp:24,maxRooms:100,maxSessions:400,maxPayload:16384,rate:10,burst:24,heartbeatMs:25000,sweepMs:250,waitingMs:300000,resumeMs:20000,activeMs:1800000,endedMs:120000,handshakeMs:5000,bufferLimit:128*1024,...user};
+ for(const k of ["port","maxConnections","maxPerIp","maxRooms","maxSessions","maxPayload","heartbeatMs","sweepMs","waitingMs","resumeMs","activeMs","endedMs","handshakeMs","bufferLimit"] as const){const v=conf[k];if(!Number.isSafeInteger(v)||v<(k==="port"?0:1)||v>(k==="port"?65535:2147483647))throw new Error("Invalid config: "+k)}
+ for(const k of ["rate","burst"] as const)if(!Number.isFinite(conf[k])||conf[k]<=0)throw new Error("Invalid config: "+k);
  if(!loopback.has(conf.host)&&!conf.allowRemote)throw new Error("Remote bind requires allowRemote:true; use WSS for public Internet");
  const sessions=new Map<string,Session>(),rooms=new Map<string,Room>(),tokens=new Map<string,Session>(),peers=new Map<WebSocket,Peer>(),ips=new Map<string,number>();
  const counters={received:0,rejected:0,moves:0,roomsCreated:0,finished:0,slowClosed:0};
@@ -30,8 +32,8 @@ export function createToolkit(user:Config={}){
    res.writeHead(req.url==="/ready"&&!ready?503:200,{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(req.method==="HEAD"?undefined:body);return;
   }res.writeHead(404,{"Cache-Control":"no-store"});res.end();
  });
- httpServer.headersTimeout=5000;httpServer.requestTimeout=10000;
- const wsServer=new WebSocketServer({noServer:true,maxPayload:conf.maxPayload,perMessageDeflate:false,clientTracking:false});
+ httpServer.headersTimeout=5000;httpServer.requestTimeout=10000;httpServer.maxConnections=conf.maxConnections+32;httpServer.keepAliveTimeout=3000;
+ const wsOptions={noServer:true,maxPayload:conf.maxPayload,perMessageDeflate:false,clientTracking:false,closeTimeout:2000}; const wsServer=new WebSocketServer(wsOptions);
  function send(ws:WebSocket|undefined,m:Reply){if(!ws||ws.readyState!==WebSocket.OPEN)return;if(ws.bufferedAmount>conf.bufferLimit){counters.slowClosed++;ws.terminate();return}try{ws.send(JSON.stringify(m),err=>{if(err)ws.terminate()})}catch{ws.terminate()}}
  function notify(s:Session,m:Reply){send(s.socket,m)}
  function getRoom(s:Session):Room{let r=s.roomId?rooms.get(s.roomId):undefined;if(!r||!r.players.includes(s))fail("NOT_IN_ROOM");return r}
@@ -71,7 +73,7 @@ export function createToolkit(user:Config={}){
     shape(p,["cell","round","version"],["cell","round","version"]);if(integer(p.round,1,100000)!==r.round)fail("STALE_ROUND");if(integer(p.version,1,Number.MAX_SAFE_INTEGER)!==r.version)fail("STALE_VERSION");
     const cell=integer(p.cell,0,8),m=mark(r,s);const game=apply(r.game,m,cell);r.remaining=time(r);r.game=game;r.turnStart=performance.now();r.version++;r.updated=Date.now();counters.moves++;
     if(game.winner){r.status="ended";r.reason=game.winner==="draw"?"draw":"line";counters.finished++}return {response:ok(),publish:r}}
-   case "match.resign":{shape(p,[]);const r=getRoom(s);if(r.status!=="active")fail("MATCH_NOT_ACTIVE");return {response:ok(),after:()=>finish(r,other(mark(r,s)),"resign")}}
+   case "match.resign":{shape(p,[]);const r=getRoom(s);clockCheck(r);if(r.status!=="active")fail("MATCH_NOT_ACTIVE");return {response:ok(),after:()=>finish(r,other(mark(r,s)),"resign")}}
    case "match.rematch":{shape(p,[]);const r=getRoom(s);if(r.status!=="ended"||r.players.length!==2||r.players.some(m=>!m.socket))fail("REMATCH_UNAVAILABLE");r.rematch.add(s.id);
     if(r.rematch.size===2){r.status="active";r.round++;r.game=initial();r.reason="";r.remaining=[r.opts.clockSeconds*1000,r.opts.clockSeconds*1000];r.turnStart=performance.now();r.rematch.clear()}r.version++;r.updated=Date.now();return {response:ok(),publish:r}}
    case "room.state":{shape(p,[]);const r=getRoom(s);return {response:message("room.state",snapshot(r,s),c.id)}}
@@ -100,10 +102,10 @@ export function createToolkit(user:Config={}){
  httpServer.on("upgrade",(req,socket,head)=>{
   const ip=req.socket.remoteAddress??"unknown",origin=req.headers.origin;
   const deny=(status:string)=>{socket.end("HTTP/1.1 "+status+"\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")};
-  if(!accepting||req.url!=="/ws")return deny("404 Not Found");
+  socket.on("error",()=>{});if(!accepting||req.url!=="/ws")return deny("404 Not Found");
   if(origin&&!conf.origins.includes(origin))return deny("403 Forbidden");
   if(peers.size>=conf.maxConnections||(ips.get(ip)??0)>=conf.maxPerIp)return deny("503 Service Unavailable");
-  socket.on("error",()=>{});wsServer.handleUpgrade(req,socket,head,ws=>{
+  wsServer.handleUpgrade(req,socket,head,ws=>{
    ips.set(ip,(ips.get(ip)??0)+1);const peer:Peer={ip,alive:true,tokens:conf.burst,last:performance.now(),timer:setTimeout(()=>ws.close(1008,"handshake timeout"),conf.handshakeMs),closed:false};
    peers.set(ws,peer);ws.on("pong",()=>peer.alive=true);ws.on("message",(raw,binary)=>receive(ws,peer,raw,binary));ws.on("error",()=>{release(ws,peer);ws.terminate()});ws.on("close",()=>release(ws,peer));
   })
