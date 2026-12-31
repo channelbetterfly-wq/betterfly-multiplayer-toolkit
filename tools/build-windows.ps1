@@ -16,10 +16,12 @@ try {
   $p = Start-Process -FilePath $unity -ArgumentList $uargs -WindowStyle Hidden -PassThru -Wait
   if ($p.ExitCode -ne 0) { throw "Unity build failed: $($p.ExitCode)" }
   if (!(Test-Path -LiteralPath "$builds\Unity\BetterFLYUnity.exe")) { throw "Unity executable missing" }
-  & $godot --headless --path "$root\clients\godot" --editor --import
-  if ($LASTEXITCODE -ne 0) { throw "Godot import failed" }
-  & $godot --headless --path "$root\clients\godot" --export-release "Windows Desktop" "$builds\Godot\BetterFLYGodot.exe"
-  if ($LASTEXITCODE -ne 0) { throw "Godot export failed" }
+  $gimport = "--headless --path `"$root\clients\godot`" --editor --import --log-file `"$root\qa\godot-import.log`""
+  $p = Start-Process -FilePath $godot -ArgumentList $gimport -WindowStyle Hidden -PassThru -Wait
+  if ($p.ExitCode -ne 0) { throw "Godot import failed: $($p.ExitCode)" }
+  $gexport = "--headless --path `"$root\clients\godot`" --export-release `"Windows Desktop`" `"$builds\Godot\BetterFLYGodot.exe`" --log-file `"$root\qa\godot-export.log`""
+  $p = Start-Process -FilePath $godot -ArgumentList $gexport -WindowStyle Hidden -PassThru -Wait
+  if ($p.ExitCode -ne 0) { throw "Godot export failed: $($p.ExitCode)" }
   if (!(Test-Path -LiteralPath "$builds\Godot\BetterFLYGodot.exe")) { throw "Godot executable missing" }
   Write-Output "Both Windows native players built. Run npm run qa:interop or npm run demo."
 } finally {
