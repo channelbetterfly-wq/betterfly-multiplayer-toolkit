@@ -1,6 +1,6 @@
-# v0.1.0-alpha — release candidate notes
+# v0.1.0-alpha — experimental source-only prerelease
 
-Early source-first alpha of BetterFLY Multiplayer Toolkit.
+Early experimental, source-first alpha of BetterFLY Multiplayer Toolkit. Independent user acceptance has not yet been confirmed; this release makes no adoption or production readiness claims.
 
 ## Highlights
 - A single self-hosted TypeScript/Node.js WebSocket server and native Unity/Godot reference clients.
@@ -16,4 +16,4 @@ Use Node 24/26, `npm ci --ignore-scripts`, `npm run build`, and `npm start`. Fol
 Alpha only: local-first, single process, memory-only, two players per room. No production service, auth beyond guest tokens, mobile/WebGL verification, native remote WSS validation, or horizontal scalability. Do not expose directly on the Internet. See [Security](../SECURITY.md).
 
 ## Feedback
-Once the public repository is approved and available, file reproducible bugs with engine version, OS, steps and synthetic logs. Never include invitations, resume tokens or private data. Independent onboarding feedback is especially welcome.
+File reproducible bugs with engine version, OS, steps and synthetic logs in the public repository. [Issue #1](https://github.com/channelbetterfly-wq/betterfly-multiplayer-toolkit/issues/1) remains open for voluntary onboarding feedback. Never include invitations, resume tokens or private data. Independent onboarding feedback is especially welcome.
